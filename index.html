@@ -1,0 +1,948 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Taskly</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;1,9..144,300&family=DM+Sans:wght@300;400;500&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Space+Mono:wght@400;700&family=Quicksand:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,300;0,500;1,300&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="manifest" href="manifest.json" />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      :root {
+        --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        --radius: 20px;
+        --radius-sm: 12px;
+      }
+
+      /* ── THEME: DAWN ── */
+      body.theme-dawn {
+        --bg: linear-gradient(145deg, #f5ede0 0%, #eddcc8 100%);
+        --surface: rgba(255, 255, 255, 0.72);
+        --surface2: rgba(255, 255, 255, 0.45);
+        --border: rgba(200, 170, 130, 0.35);
+        --border-focus: #c96b3f;
+        --text: #2a1f14;
+        --text-muted: #9a8272;
+        --accent: #c96b3f;
+        --accent-soft: rgba(201, 107, 63, 0.12);
+        --done-text: #baa898;
+        --shadow: 0 2px 16px rgba(120, 70, 30, 0.1);
+        --shadow-lg: 0 8px 36px rgba(120, 70, 30, 0.18);
+        --counter-bg: rgba(201, 107, 63, 0.15);
+        --counter-text: #c96b3f;
+        --pill-bg: rgba(255, 255, 255, 0.6);
+        --brand-font: "Fraunces", serif;
+        --body-font: "DM Sans", sans-serif;
+        --pattern: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='30' cy='30' r='2.5' fill='%23c96b3f' fill-opacity='0.05'/%3E%3C/svg%3E");
+      }
+
+      /* ── THEME: FOREST ── */
+      body.theme-forest {
+        --bg: linear-gradient(145deg, #1a2e1e 0%, #0d1f12 100%);
+        --surface: rgba(30, 55, 35, 0.8);
+        --surface2: rgba(20, 45, 25, 0.6);
+        --border: rgba(80, 140, 90, 0.25);
+        --border-focus: #5db870;
+        --text: #d4edd8;
+        --text-muted: #6a9a72;
+        --accent: #5db870;
+        --accent-soft: rgba(93, 184, 112, 0.15);
+        --done-text: #3d6645;
+        --shadow: 0 2px 16px rgba(0, 0, 0, 0.35);
+        --shadow-lg: 0 8px 36px rgba(0, 0, 0, 0.5);
+        --counter-bg: rgba(93, 184, 112, 0.18);
+        --counter-text: #5db870;
+        --pill-bg: rgba(30, 55, 35, 0.7);
+        --brand-font: "Cormorant Garamond", serif;
+        --body-font: "DM Sans", sans-serif;
+        --pattern: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M40 12 L44 24 L40 20 L36 24 Z' fill='%235db870' fill-opacity='0.06'/%3E%3Cpath d='M15 52 L19 64 L15 60 L11 64 Z' fill='%235db870' fill-opacity='0.05'/%3E%3Cpath d='M65 38 L69 50 L65 46 L61 50 Z' fill='%235db870' fill-opacity='0.05'/%3E%3C/svg%3E");
+      }
+
+      /* ── THEME: OCEAN ── */
+      body.theme-ocean {
+        --bg: linear-gradient(145deg, #0f2a4a 0%, #071828 100%);
+        --surface: rgba(15, 50, 90, 0.75);
+        --surface2: rgba(10, 35, 65, 0.55);
+        --border: rgba(70, 140, 200, 0.22);
+        --border-focus: #4ab3e8;
+        --text: #c8e8f8;
+        --text-muted: #4d8faa;
+        --accent: #4ab3e8;
+        --accent-soft: rgba(74, 179, 232, 0.14);
+        --done-text: #2a5a75;
+        --shadow: 0 2px 16px rgba(0, 0, 0, 0.4);
+        --shadow-lg: 0 8px 36px rgba(0, 0, 0, 0.55);
+        --counter-bg: rgba(74, 179, 232, 0.16);
+        --counter-text: #4ab3e8;
+        --pill-bg: rgba(15, 50, 90, 0.65);
+        --brand-font: "Space Mono", monospace;
+        --body-font: "Space Mono", monospace;
+        --pattern: url("data:image/svg+xml,%3Csvg width='100' height='20' viewBox='0 0 100 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 10 Q25 2 50 10 Q75 18 100 10' stroke='%234ab3e8' stroke-width='0.6' fill='none' stroke-opacity='0.08'/%3E%3C/svg%3E");
+      }
+
+      /* ── THEME: BLOSSOM ── */
+      body.theme-blossom {
+        --bg: linear-gradient(145deg, #fce4ec 0%, #f8bbd9 100%);
+        --surface: rgba(255, 255, 255, 0.78);
+        --surface2: rgba(255, 240, 248, 0.55);
+        --border: rgba(220, 130, 170, 0.28);
+        --border-focus: #e05c9a;
+        --text: #3d1a2b;
+        --text-muted: #b06090;
+        --accent: #e05c9a;
+        --accent-soft: rgba(224, 92, 154, 0.12);
+        --done-text: #c899b5;
+        --shadow: 0 2px 16px rgba(180, 60, 120, 0.1);
+        --shadow-lg: 0 8px 36px rgba(180, 60, 120, 0.18);
+        --counter-bg: rgba(224, 92, 154, 0.14);
+        --counter-text: #e05c9a;
+        --pill-bg: rgba(255, 255, 255, 0.65);
+        --brand-font: "Quicksand", sans-serif;
+        --body-font: "Quicksand", sans-serif;
+        --pattern: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='10' cy='10' r='2' fill='%23e05c9a' fill-opacity='0.07'/%3E%3Ccircle cx='30' cy='5' r='1.5' fill='%23e05c9a' fill-opacity='0.05'/%3E%3Ccircle cx='50' cy='15' r='2.5' fill='%23e05c9a' fill-opacity='0.04'/%3E%3Ccircle cx='5' cy='40' r='1.5' fill='%23e05c9a' fill-opacity='0.06'/%3E%3Ccircle cx='45' cy='45' r='2' fill='%23e05c9a' fill-opacity='0.05'/%3E%3C/svg%3E");
+      }
+
+      /* ── THEME: MIDNIGHT ── */
+      body.theme-midnight {
+        --bg: linear-gradient(145deg, #12121a 0%, #0a0a12 100%);
+        --surface: rgba(28, 28, 45, 0.85);
+        --surface2: rgba(20, 20, 35, 0.65);
+        --border: rgba(120, 100, 200, 0.18);
+        --border-focus: #9b7fe8;
+        --text: #e8e4f8;
+        --text-muted: #6a5fa0;
+        --accent: #9b7fe8;
+        --accent-soft: rgba(155, 127, 232, 0.14);
+        --done-text: #3d3560;
+        --shadow: 0 2px 16px rgba(0, 0, 0, 0.5);
+        --shadow-lg: 0 8px 36px rgba(0, 0, 0, 0.65);
+        --counter-bg: rgba(155, 127, 232, 0.16);
+        --counter-text: #9b7fe8;
+        --pill-bg: rgba(28, 28, 45, 0.75);
+        --brand-font: "Playfair Display", serif;
+        --body-font: "DM Sans", sans-serif;
+        --pattern: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='5' cy='5' r='1' fill='%239b7fe8' fill-opacity='0.22'/%3E%3Ccircle cx='25' cy='15' r='0.7' fill='%239b7fe8' fill-opacity='0.16'/%3E%3Ccircle cx='55' cy='8' r='1.2' fill='%239b7fe8' fill-opacity='0.18'/%3E%3Ccircle cx='70' cy='35' r='0.8' fill='%239b7fe8' fill-opacity='0.13'/%3E%3Ccircle cx='15' cy='55' r='1' fill='%239b7fe8' fill-opacity='0.17'/%3E%3Ccircle cx='45' cy='65' r='0.6' fill='%239b7fe8' fill-opacity='0.14'/%3E%3C/svg%3E");
+      }
+
+      /* ── BASE ── */
+      html {
+        min-height: 100vh;
+      }
+
+      body {
+        min-height: 100vh;
+        background: var(--bg), var(--pattern);
+        background-attachment: fixed;
+        color: var(--text);
+        font-family: var(--body-font, "DM Sans", sans-serif);
+        -webkit-font-smoothing: antialiased;
+        transition: color var(--transition);
+      }
+
+      .app {
+        max-width: 580px;
+        margin: 0 auto;
+        padding: 40px 18px 80px;
+        min-height: 100vh;
+      }
+
+      /* ── HEADER ── */
+      header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 26px;
+      }
+
+      .brand h1 {
+        font-family: var(--brand-font, "Fraunces", serif);
+        font-size: clamp(2rem, 8vw, 2.8rem);
+        font-weight: 500;
+        line-height: 1;
+        letter-spacing: -0.5px;
+        color: var(--text);
+      }
+      .brand h1 em {
+        color: var(--accent);
+        font-style: italic;
+      }
+      .brand .tagline {
+        font-size: 0.82rem;
+        color: var(--text-muted);
+        margin-top: 5px;
+        font-weight: 300;
+        letter-spacing: 0.01em;
+      }
+
+      /* ── PENDING COUNTER ── */
+      .pending-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--counter-bg);
+        border-radius: 50px;
+        padding: 7px 16px 7px 10px;
+        margin-top: 12px;
+        transition: background var(--transition);
+      }
+      .count-num {
+        font-family: var(--brand-font, "Fraunces", serif);
+        font-size: 2rem;
+        font-weight: 700;
+        line-height: 1;
+        color: var(--counter-text);
+        min-width: 1.8ch;
+        text-align: center;
+        display: inline-block;
+        transition:
+          transform 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+          color var(--transition);
+      }
+      .count-num.bump {
+        animation: countBump 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      @keyframes countBump {
+        0% {
+          transform: scale(1);
+        }
+        40% {
+          transform: scale(1.3);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+      .count-label {
+        font-size: 0.8rem;
+        color: var(--counter-text);
+        font-weight: 500;
+        opacity: 0.85;
+        letter-spacing: 0.02em;
+      }
+
+      /* ── MOOD SWITCHER ── */
+      .mood-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 22px;
+        flex-wrap: wrap;
+      }
+      .mood-label {
+        font-size: 0.7rem;
+        color: var(--text-muted);
+        font-weight: 500;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        margin-right: 2px;
+        flex-shrink: 0;
+      }
+
+      .theme-swatch {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        border: 2.5px solid transparent;
+        cursor: pointer;
+        transition:
+          transform 0.2s ease,
+          border-color 0.2s ease,
+          box-shadow 0.2s ease;
+        position: relative;
+        flex-shrink: 0;
+      }
+      .theme-swatch:hover {
+        transform: scale(1.2);
+      }
+      .theme-swatch.active {
+        border-color: var(--text);
+        box-shadow: 0 0 0 2.5px var(--accent);
+      }
+
+      .swatch-dawn {
+        background: linear-gradient(135deg, #f5ede0, #c96b3f);
+      }
+      .swatch-forest {
+        background: linear-gradient(135deg, #1a2e1e, #5db870);
+      }
+      .swatch-ocean {
+        background: linear-gradient(135deg, #0f2a4a, #4ab3e8);
+      }
+      .swatch-blossom {
+        background: linear-gradient(135deg, #fce4ec, #e05c9a);
+      }
+      .swatch-midnight {
+        background: linear-gradient(135deg, #12121a, #9b7fe8);
+      }
+
+      .swatch-tip {
+        position: absolute;
+        bottom: calc(100% + 7px);
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--text);
+        color: var(--surface);
+        font-size: 0.67rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        padding: 3px 8px;
+        border-radius: 6px;
+        white-space: nowrap;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.15s;
+        z-index: 10;
+      }
+      .theme-swatch:hover .swatch-tip {
+        opacity: 1;
+      }
+
+      /* ── INPUT CARD ── */
+      .input-card {
+        background: var(--surface);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-radius: var(--radius);
+        border: 1.5px solid var(--border);
+        box-shadow: var(--shadow);
+        padding: 12px 12px 12px 16px;
+        display: flex;
+        gap: 8px;
+        margin-bottom: 18px;
+        transition:
+          border-color var(--transition),
+          box-shadow var(--transition),
+          background var(--transition);
+      }
+      .input-card:focus-within {
+        border-color: var(--border-focus);
+        box-shadow: var(--shadow-lg);
+      }
+
+      .task-input {
+        flex: 1;
+        min-width: 0;
+        background: none;
+        border: none;
+        outline: none;
+        font-family: var(--body-font, "DM Sans", sans-serif);
+        font-size: 0.95rem;
+        font-weight: 400;
+        color: var(--text);
+        padding: 6px 4px;
+      }
+      .task-input::placeholder {
+        color: var(--text-muted);
+      }
+
+      .add-btn {
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        border-radius: var(--radius-sm);
+        padding: 10px 18px;
+        font-family: var(--body-font, "DM Sans", sans-serif);
+        font-size: 0.88rem;
+        font-weight: 600;
+        cursor: pointer;
+        letter-spacing: 0.03em;
+        transition: all var(--transition);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+      .add-btn:hover {
+        filter: brightness(1.1);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+      }
+      .add-btn:active {
+        transform: none;
+        filter: brightness(0.95);
+      }
+
+      /* ── FILTERS ── */
+      .filters-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 14px;
+        flex-wrap: wrap;
+      }
+
+      .filter-btn {
+        background: var(--pill-bg);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border: 1.5px solid var(--border);
+        border-radius: 50px;
+        padding: 5px 14px;
+        font-family: var(--body-font, "DM Sans", sans-serif);
+        font-size: 0.78rem;
+        font-weight: 500;
+        color: var(--text-muted);
+        cursor: pointer;
+        transition: all var(--transition);
+      }
+      .filter-btn.active {
+        background: var(--accent-soft);
+        border-color: var(--border-focus);
+        color: var(--accent);
+      }
+      .filter-btn:hover:not(.active) {
+        color: var(--text);
+        border-color: var(--text-muted);
+      }
+
+      .stats {
+        font-size: 0.73rem;
+        color: var(--text-muted);
+        margin-left: auto;
+        white-space: nowrap;
+      }
+
+      /* ── TASK LIST ── */
+      .task-list {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+      }
+
+      .task-item {
+        background: var(--surface);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius);
+        padding: 14px 16px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        box-shadow: var(--shadow);
+        transition:
+          box-shadow var(--transition),
+          border-color var(--transition),
+          background var(--transition),
+          opacity var(--transition);
+        animation: slideIn 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateY(12px) scale(0.98);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+      @keyframes fadeOut {
+        to {
+          opacity: 0;
+          transform: translateX(22px) scale(0.96);
+        }
+      }
+      .task-item.removing {
+        animation: fadeOut 0.22s ease forwards;
+      }
+      .task-item:hover {
+        box-shadow: var(--shadow-lg);
+        border-color: var(--border-focus);
+      }
+      .task-item.done {
+        opacity: 0.6;
+        box-shadow: none;
+      }
+
+      .checkbox {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        border: 2px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        background: var(--surface2);
+      }
+      .task-item.done .checkbox {
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+      .checkbox:hover {
+        border-color: var(--accent);
+        transform: scale(1.1);
+      }
+      .check-icon {
+        width: 11px;
+        height: 11px;
+        opacity: 0;
+        transition: opacity 0.18s;
+      }
+      .task-item.done .check-icon {
+        opacity: 1;
+      }
+
+      .task-text {
+        flex: 1;
+        min-width: 0;
+        font-size: 0.93rem;
+        font-weight: 400;
+        line-height: 1.45;
+        color: var(--text);
+        cursor: pointer;
+        user-select: none;
+        transition: color var(--transition);
+        word-break: break-word;
+      }
+      .task-item.done .task-text {
+        text-decoration: line-through;
+        color: var(--done-text);
+      }
+
+      .delete-btn {
+        background: none;
+        border: none;
+        color: var(--text-muted);
+        cursor: pointer;
+        padding: 6px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: all var(--transition);
+        flex-shrink: 0;
+      }
+      .task-item:hover .delete-btn {
+        opacity: 1;
+      }
+      .delete-btn:hover {
+        background: rgba(200, 50, 50, 0.12);
+        color: #e05555;
+      }
+      @media (hover: none) {
+        .delete-btn {
+          opacity: 0.5 !important;
+        }
+      }
+
+      /* ── EMPTY ── */
+      .empty {
+        text-align: center;
+        padding: 52px 20px;
+        color: var(--text-muted);
+      }
+      .empty-icon {
+        font-size: 2.5rem;
+        margin-bottom: 12px;
+        display: block;
+        opacity: 0.5;
+      }
+      .empty h3 {
+        font-family: var(--brand-font, "Fraunces", serif);
+        font-weight: 300;
+        font-size: 1.2rem;
+        margin-bottom: 5px;
+        color: var(--text-muted);
+      }
+      .empty p {
+        font-size: 0.82rem;
+        font-weight: 300;
+      }
+
+      /* ── CLEAR BTN ── */
+      .clear-btn {
+        display: block;
+        margin: 18px auto 0;
+        background: none;
+        border: 1.5px solid var(--border);
+        border-radius: 50px;
+        padding: 7px 20px;
+        font-family: var(--body-font, "DM Sans", sans-serif);
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        cursor: pointer;
+        transition: all var(--transition);
+      }
+      .clear-btn:hover {
+        border-color: #c0392b;
+        color: #c0392b;
+        background: rgba(200, 50, 50, 0.08);
+      }
+
+      /* ── MOBILE ── */
+      @media (max-width: 480px) {
+        .app {
+          padding: 26px 14px 60px;
+        }
+        header {
+          margin-bottom: 18px;
+        }
+        .mood-row {
+          margin-bottom: 16px;
+        }
+        .theme-swatch {
+          width: 26px;
+          height: 26px;
+        }
+        .swatch-tip {
+          display: none;
+        }
+        .input-card {
+          padding: 10px 10px 10px 13px;
+          gap: 6px;
+        }
+        .task-input {
+          font-size: 0.9rem;
+        }
+        .add-btn {
+          padding: 9px 13px;
+          font-size: 0.83rem;
+        }
+        .add-btn span {
+          display: none;
+        }
+        .task-item {
+          padding: 12px 12px;
+          gap: 10px;
+        }
+        .task-text {
+          font-size: 0.88rem;
+        }
+        .filter-btn {
+          padding: 5px 10px;
+          font-size: 0.73rem;
+        }
+      }
+
+      @media (max-width: 360px) {
+        .brand h1 {
+          font-size: 1.75rem;
+        }
+        .count-num {
+          font-size: 1.6rem;
+        }
+      }
+    </style>
+  </head>
+  <body class="theme-dawn">
+    <div class="app">
+      <header>
+        <div class="brand">
+          <h1 id="brandTitle">Task<em>ly.</em></h1>
+          <p class="tagline" id="brandSub">Stay focused, stay light.</p>
+          <div class="pending-badge">
+            <span class="count-num" id="pendingNum">0</span>
+            <span class="count-label" id="pendingLabel">tasks pending</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- MOOD / THEME SWITCHER -->
+      <div class="mood-row">
+        <span class="mood-label">Mood</span>
+        <div
+          class="theme-swatch swatch-dawn active"
+          data-theme="dawn"
+          onclick="setTheme('dawn', this)"
+        >
+          <span class="swatch-tip">☀️ Dawn</span>
+        </div>
+        <div
+          class="theme-swatch swatch-forest"
+          data-theme="forest"
+          onclick="setTheme('forest', this)"
+        >
+          <span class="swatch-tip">🌿 Forest</span>
+        </div>
+        <div
+          class="theme-swatch swatch-ocean"
+          data-theme="ocean"
+          onclick="setTheme('ocean', this)"
+        >
+          <span class="swatch-tip">🌊 Ocean</span>
+        </div>
+        <div
+          class="theme-swatch swatch-blossom"
+          data-theme="blossom"
+          onclick="setTheme('blossom', this)"
+        >
+          <span class="swatch-tip">🌸 Blossom</span>
+        </div>
+        <div
+          class="theme-swatch swatch-midnight"
+          data-theme="midnight"
+          onclick="setTheme('midnight', this)"
+        >
+          <span class="swatch-tip">🌙 Midnight</span>
+        </div>
+      </div>
+
+      <!-- INPUT -->
+      <div class="input-card">
+        <input
+          class="task-input"
+          id="taskInput"
+          type="text"
+          placeholder="What needs to be done?"
+          maxlength="200"
+          autocomplete="off"
+        />
+        <button class="add-btn" onclick="addTask()">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+            <path
+              d="M6 1v10M1 6h10"
+              stroke="white"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+          </svg>
+          <span>Add</span>
+        </button>
+      </div>
+
+      <!-- FILTERS -->
+      <div class="filters-row">
+        <button
+          class="filter-btn active"
+          data-filter="all"
+          onclick="setFilter('all', this)"
+        >
+          All
+        </button>
+        <button
+          class="filter-btn"
+          data-filter="active"
+          onclick="setFilter('active', this)"
+        >
+          Active
+        </button>
+        <button
+          class="filter-btn"
+          data-filter="done"
+          onclick="setFilter('done', this)"
+        >
+          Done
+        </button>
+        <span class="stats" id="stats"></span>
+      </div>
+
+      <!-- LIST -->
+      <div class="task-list" id="taskList"></div>
+
+      <button
+        class="clear-btn"
+        id="clearBtn"
+        onclick="clearCompleted()"
+        style="display: none"
+      >
+        Clear completed
+      </button>
+    </div>
+
+    <script>
+      let tasks = JSON.parse(localStorage.getItem("taskly_tasks") || "[]");
+      let filter = "all";
+      let prevPending = -1;
+
+      const THEMES = {
+        dawn: { sub: "Stay focused, stay light.", title: "Task<em>ly.</em>" },
+        forest: {
+          sub: "Grow through what you go through.",
+          title: "Task<em>ly.</em>",
+        },
+        ocean: { sub: "// tasks.execute();", title: "Task<em>ly_</em>" },
+        blossom: {
+          sub: "Bloom with every task done 🌸",
+          title: "Task<em>ly.</em>",
+        },
+        midnight: {
+          sub: "Under the stars, getting it done.",
+          title: "Task<em>ly.</em>",
+        },
+      };
+
+      function save() {
+        localStorage.setItem("taskly_tasks", JSON.stringify(tasks));
+      }
+
+      function addTask() {
+        const inp = document.getElementById("taskInput");
+        const txt = inp.value.trim();
+        if (!txt) {
+          inp.focus();
+          return;
+        }
+        tasks.unshift({ id: Date.now(), text: txt, done: false });
+        inp.value = "";
+        inp.focus();
+        save();
+        render();
+      }
+
+      function toggleTask(id) {
+        const t = tasks.find((t) => t.id === id);
+        if (t) t.done = !t.done;
+        save();
+        render();
+      }
+
+      function deleteTask(id) {
+        const el = document.querySelector(`[data-id="${id}"]`);
+        if (el) {
+          el.classList.add("removing");
+          setTimeout(() => {
+            tasks = tasks.filter((t) => t.id !== id);
+            save();
+            render();
+          }, 220);
+        }
+      }
+
+      function setFilter(f, btn) {
+        filter = f;
+        document
+          .querySelectorAll(".filter-btn")
+          .forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        render();
+      }
+
+      function clearCompleted() {
+        document
+          .querySelectorAll(".task-item.done")
+          .forEach((el) => el.classList.add("removing"));
+        setTimeout(() => {
+          tasks = tasks.filter((t) => !t.done);
+          save();
+          render();
+        }, 220);
+      }
+
+      function setTheme(name, el) {
+        [
+          "theme-dawn",
+          "theme-forest",
+          "theme-ocean",
+          "theme-blossom",
+          "theme-midnight",
+        ].forEach((c) => document.body.classList.remove(c));
+        document.body.classList.add("theme-" + name);
+        document
+          .querySelectorAll(".theme-swatch")
+          .forEach((s) => s.classList.remove("active"));
+        if (el) el.classList.add("active");
+        const d = THEMES[name];
+        document.getElementById("brandTitle").innerHTML = d.title;
+        document.getElementById("brandSub").textContent = d.sub;
+        localStorage.setItem("taskly_theme", name);
+      }
+
+      function render() {
+        const list = document.getElementById("taskList");
+        const stats = document.getElementById("stats");
+        const clearBtn = document.getElementById("clearBtn");
+        const numEl = document.getElementById("pendingNum");
+        const lblEl = document.getElementById("pendingLabel");
+
+        const done = tasks.filter((t) => t.done).length;
+        const active = tasks.length - done;
+
+        if (active !== prevPending) {
+          numEl.textContent = active;
+          numEl.classList.remove("bump");
+          void numEl.offsetWidth;
+          numEl.classList.add("bump");
+          prevPending = active;
+        }
+        lblEl.textContent = active === 1 ? "task pending" : "tasks pending";
+        stats.textContent =
+          tasks.length === 0 ? "" : `${done}/${tasks.length} done`;
+        clearBtn.style.display = done > 0 ? "block" : "none";
+
+        const visible = tasks.filter((t) =>
+          filter === "active" ? !t.done : filter === "done" ? t.done : true,
+        );
+
+        if (!visible.length) {
+          const M = {
+            all: {
+              icon: "✦",
+              h: "All clear!",
+              p: "Add a task above to get started.",
+            },
+            active: {
+              icon: "🎉",
+              h: "Nothing pending!",
+              p: "You've completed everything!",
+            },
+            done: {
+              icon: "○",
+              h: "Nothing done yet",
+              p: "Check off tasks to see them here.",
+            },
+          }[filter];
+          list.innerHTML = `<div class="empty"><span class="empty-icon">${M.icon}</span><h3>${M.h}</h3><p>${M.p}</p></div>`;
+          return;
+        }
+
+        list.innerHTML = visible
+          .map(
+            (t) => `
+      <div class="task-item${t.done ? " done" : ""}" data-id="${t.id}">
+        <div class="checkbox" onclick="toggleTask(${t.id})">
+          <svg class="check-icon" viewBox="0 0 11 9" fill="none">
+            <path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <span class="task-text" onclick="toggleTask(${t.id})">${esc(t.text)}</span>
+        <button class="delete-btn" onclick="deleteTask(${t.id})" title="Delete">
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+            <path d="M2 2l9 9M11 2L2 11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>`,
+          )
+          .join("");
+      }
+
+      function esc(s) {
+        return s
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      // Init
+      const saved = localStorage.getItem("taskly_theme") || "dawn";
+      setTheme(saved, document.querySelector(`[data-theme="${saved}"]`));
+      document.getElementById("taskInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") addTask();
+      });
+      render();
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/Taskly1/service-worker.js')
+          .then(() => console.log('Service Worker Registered'))
+          .catch(err => console.error(err));
+      }
+    </script>
+  </body>
+</html>
